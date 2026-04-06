@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisionAI — Image Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <span class="brand-icon">◈</span> VisionAI
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero-section">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+
+  <div class="container hero-content">
+    <div class="row align-items-center min-vh-100">
+      <div class="col-lg-6 hero-text">
+        <div class="badge-pill mb-4">
+          <span class="pill-dot"></span> Powered by MobileNetV2 · ImageNet
+        </div>
+        <h1 class="hero-title">
+          See what<br/>
+          <span class="gradient-text">AI sees</span><br/>
+          in your image
+        </h1>
+        <p class="hero-sub">
+          Upload any photo and our deep learning model will identify its contents
+          with confidence scores — instantly, in your browser.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-num">1000+</span>
+            <span class="stat-label">Categories</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num">Top-5</span>
+            <span class="stat-label">Predictions</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num">224px</span>
+            <span class="stat-label">Model Input</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 d-flex justify-content-center align-items-center">
+        <!-- Upload Card -->
+        <div class="upload-card">
+          {% if error %}
+          <div class="alert-custom">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+          </div>
+          {% endif %}
+
+          <form action="/predict" method="POST" enctype="multipart/form-data" id="uploadForm">
+
+            <!-- Drop Zone -->
+            <div class="drop-zone" id="dropZone">
+              <div class="drop-zone-inner">
+                <div class="drop-icon-ring">
+                  <i class="bi bi-image drop-icon"></i>
+                </div>
+                <p class="drop-title">Drop your image here</p>
+                <p class="drop-sub">or click to browse</p>
+                <p class="drop-formats">JPG · PNG · GIF · WEBP · BMP</p>
+              </div>
+              <input type="file" name="file" id="fileInput" accept=".jpg,.jpeg,.png,.gif,.bmp,.webp" hidden />
+            </div>
+
+            <!-- Preview -->
+            <div class="preview-wrap" id="previewWrap" style="display:none;">
+              <img id="previewImg" src="" alt="Preview" class="preview-img" />
+              <button type="button" class="preview-remove" id="removeBtn" title="Remove">
+                <i class="bi bi-x-lg"></i>
+              </button>
+              <div class="preview-filename" id="previewName"></div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-classify" id="submitBtn" disabled>
+              <span class="btn-text">
+                <i class="bi bi-cpu me-2"></i>Classify Image
+              </span>
+              <span class="btn-spinner" style="display:none;">
+                <span class="spinner-ring"></span> Analysing…
+              </span>
+            </button>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ── -->
+<section class="how-section">
+  <div class="container">
+    <h2 class="section-heading text-center">How it works</h2>
+    <div class="row g-4 mt-2">
+      <div class="col-md-4">
+        <div class="how-card">
+          <div class="how-num">01</div>
+          <div class="how-icon"><i class="bi bi-upload"></i></div>
+          <h4>Upload</h4>
+          <p>Drop or select any JPG / PNG image from your device.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-card">
+          <div class="how-num">02</div>
+          <div class="how-icon"><i class="bi bi-lightning-charge"></i></div>
+          <h4>Analyse</h4>
+          <p>MobileNetV2 extracts deep feature vectors and scores 1 000 classes.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-card">
+          <div class="how-num">03</div>
+          <div class="how-icon"><i class="bi bi-bar-chart-steps"></i></div>
+          <h4>Results</h4>
+          <p>View predicted labels with confidence percentages in real time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="site-footer">
+  <div class="container text-center">
+    <span class="brand-icon">◈</span> VisionAI &nbsp;·&nbsp; Built with Flask &amp; TensorFlow
+    &nbsp;·&nbsp; MobileNetV2 on ImageNet
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ── Drop zone + preview logic ── */
+const dropZone   = document.getElementById("dropZone");
+const fileInput  = document.getElementById("fileInput");
+const previewWrap = document.getElementById("previewWrap");
+const previewImg = document.getElementById("previewImg");
+const previewName = document.getElementById("previewName");
+const removeBtn  = document.getElementById("removeBtn");
+const submitBtn  = document.getElementById("submitBtn");
+const uploadForm = document.getElementById("uploadForm");
+const btnText    = document.querySelector(".btn-text");
+const btnSpinner = document.querySelector(".btn-spinner");
+
+dropZone.addEventListener("click", () => fileInput.click());
+
+dropZone.addEventListener("dragover", e => {
+  e.preventDefault();
+  dropZone.classList.add("drag-over");
+});
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+dropZone.addEventListener("drop", e => {
+  e.preventDefault();
+  dropZone.classList.remove("drag-over");
+  const file = e.dataTransfer.files[0];
+  if (file) loadPreview(file);
+});
+
+fileInput.addEventListener("change", () => {
+  if (fileInput.files[0]) loadPreview(fileInput.files[0]);
+});
+
+function loadPreview(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    previewImg.src = ev.target.result;
+    previewName.textContent = file.name;
+    dropZone.style.display = "none";
+    previewWrap.style.display = "block";
+    submitBtn.disabled = false;
+
+    // Sync to real file input if dropped
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    fileInput.files = dt.files;
+  };
+  reader.readAsDataURL(file);
+}
+
+removeBtn.addEventListener("click", () => {
+  previewWrap.style.display = "none";
+  dropZone.style.display = "block";
+  fileInput.value = "";
+  submitBtn.disabled = true;
+  previewImg.src = "";
+});
+
+uploadForm.addEventListener("submit", () => {
+  btnText.style.display = "none";
+  btnSpinner.style.display = "flex";
+  submitBtn.disabled = true;
+});
+</script>
+</body>
+</html>
